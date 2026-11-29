@@ -8,10 +8,10 @@ BACKEND = Path(__file__).resolve().parents[1]
 
 RAW_WORDS_DB = BACKEND / "word_lists" / "raw_words.db"
 
-EXTRAS_FILE = BACKEND / "word_lists" / "additional_words.txt"
+ADDITIONAL_WORDS_FILE = BACKEND / "word_lists" / "additional_words.txt"
 BANNED_FILE = BACKEND / "word_lists" / "banned_words.txt"
 
-VALID_WORDS_OUT = Path(__file__).resolve().parents[1] / "data" / "valid_words.json"
+VALID_WORDS_OUT = BACKEND / "data" / "valid_words.json"
 
 MAX_SIZE = 85
 EXTRA_SIZE = 50
