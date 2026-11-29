@@ -21,7 +21,7 @@ NON_WORD_POS = {"pre", "suf", "abbr", "we", "s", ""}
 #Name of view inside DB
 TABLE = "scowl_v0"
 
-QUERY = """
+QUERY = f"""
 select word, min(size) as size, group_concat(distinct base_pos) as poses,
         max(usage_note like 'vulgar%' or usage_note like 'offensive%') as banned
 from {TABLE}
@@ -45,8 +45,9 @@ def load_rows():
 def load_word_file(path):
     if not path.exists():
         return set()
-    text = path.read_text(encoding="utf-8").split()
-    return {w.lower() for w in text if w.isascii() and w.isalpha()}
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return {line.strip().lower() for line in lines
+            if line.strip().isascii() and line.strip().isalpha()}
 
 
 def is_playable(word, poses):
@@ -95,12 +96,19 @@ def build_index(rows):
 def write_json(words):
     VALID_WORDS_OUT.parent.mkdir(parents=True, exist_ok=True)
     total = sum(len(v) for v in words.values())
-    payload = {
-        "info": {"version": 1, "source": "SCOWL ESDB", "max_size": MAX_SIZE, "count": total},
-        "words": words,
-    }
+    info = {"version": 1, "source": "SCOWL ESDB", "max_size": MAX_SIZE, "count": total}
+    compact = lambda obj: json.dumps(obj, separators=(",", ":"))
+
+    letters = sorted(words)
     with open(VALID_WORDS_OUT, "w", encoding="utf-8") as f:
-        json.dump(payload, f, separators=(",", ":"))
+        f.write("{\n")
+        f.write(f'"info": {compact(info)},\n')
+        f.write('"words": {\n')
+        for i, letter in enumerate(letters):
+            f.write(f'"{letter}": [\n')
+            f.write(",\n".join(compact(e) for e in words[letter]))
+            f.write("\n]" + ("," if i < len(letters) - 1 else "") + "\n")
+        f.write("}\n}\n")
     return total
 
 

@@ -46,16 +46,16 @@ def main():
 
     flagged = valid_banned | banned_words
     banned = sorted(flagged - allowed - additional)
-    allowed_hits = sorted((flagged & allowed) - additional)
+    allowed_words = sorted((flagged & allowed) - additional)
 
-    BANNED_WORDS_OUT.write_text(json.dumps(banned), encoding="utf8")
-    ALLOWED_OUT.write_text(json.dumps(allowed_hits), encoding="utf8")
+    BANNED_WORDS_OUT.write_text(json.dumps(banned, indent=2), encoding="utf8")
+    ALLOWED_OUT.write_text(json.dumps(allowed_words, indent=2), encoding="utf8")
 
     print(f"Valid Banned flagged: {len(valid_banned)}")
     print(f"LDNOOBW single words: {len(banned_words)}")
     print(f"Overlap (SCOWL and LDNOOBW): {len(valid_banned & banned_words)}")
     print(f"Unbanned by additional words: {len(flagged & additional)}")
-    print(f"Allowed (player ok, enemy avoids): {len(allowed_hits)}")
+    print(f"Allowed (player ok, enemy avoids): {len(allowed_words)}")
     print(f"Total banned written: {len(banned)}")
 
 
