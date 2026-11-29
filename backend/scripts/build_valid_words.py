@@ -4,11 +4,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-# scowl.db lives in projects\scowl, three folders above this file's parent
-SCOWL_DB = Path(__file__).resolve().parents[1] / "scowl" / "scowl.db"
-HERE = Path(__file__).resolve().parent
-EXTRAS_FILE = HERE / "extras.txt"
-BANNED_FILE = HERE / "banned.txt"
+BACKEND = Path(__file__).resolve().parents[1] 
+
+RAW_WORDS_DB = BACKEND / "word_lists" / "raw_words.db"
+
+EXTRAS_FILE = BACKEND / "word_lists" / "additional_words.txt"
+BANNED_FILE = BACKEND / "word_lists" / "banned_words.txt"
 
 VALID_WORDS_OUT = Path(__file__).resolve().parents[1] / "data" / "valid_words.json"
 
@@ -17,10 +18,13 @@ EXTRA_SIZE = 50
 MIN_LEN = 3
 NON_WORD_POS = {"pre", "suf", "abbr", "we", "s", ""}
 
+#Name of view inside DB
+TABLE = "scowl_v0"
+
 QUERY = """
 select word, min(size) as size, group_concat(distinct base_pos) as poses,
         max(usage_note like 'vulgar%' or usage_note like 'offensive%') as banned
-from scowl_v0
+from {TABLE}
 where size <= ?
   and variant_level <= 1
   and spelling in ('_', 'A')
@@ -32,7 +36,7 @@ group by word
 
 
 def load_rows():
-    conn = sqlite3.connect(SCOWL_DB)
+    conn = sqlite3.connect(RAW_WORDS_DB)
     rows = conn.execute(QUERY, (MAX_SIZE,)).fetchall()
     conn.close()
     return rows

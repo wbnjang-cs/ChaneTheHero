@@ -15,4 +15,5 @@ build/
 .DS_Store
 
 # Project
-word_lists/
+word_lists/raw_words.db
+
